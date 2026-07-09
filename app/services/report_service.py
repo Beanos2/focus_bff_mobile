@@ -1,10 +1,12 @@
+from datetime import datetime
+
 import httpx
 from uuid import UUID
 from litestar.exceptions import HTTPException, PermissionDeniedException
 
-from app.clients.stats_client import fetch_session_reports
+from app.clients.stats_client import fetch_session_reports, get_leaderboard_from_stats, get_graph_from_stats
 from app.clients.rooms_client import get_room
-from app.domain.structs import SessionReportResponse, ReportFilters
+from app.domain.structs import SessionReportResponse, ReportFilters, LeaderboardItem, GraphItem
 from app.core.exceptions import handle_httpx_error
 
 async def orchestrate_session_reports(
@@ -41,3 +43,35 @@ async def orchestrate_session_reports(
         return await fetch_session_reports(client=http_client, filters=filters, raw_token=raw_token)
     except httpx.HTTPError as e:
         handle_httpx_error(e, "Error en MS Stats.")
+
+
+async def orchestrate_room_leaderboard(
+        http_client: httpx.AsyncClient,
+        room_id: UUID,
+        limit: int,
+        raw_token: str
+) -> list[LeaderboardItem]:
+
+    return await get_leaderboard_from_stats(
+        client=http_client,
+        room_id=room_id,
+        limit=limit,
+        raw_token=raw_token
+    )
+
+
+async def orchestrate_room_graph(
+        http_client: httpx.AsyncClient,
+        room_id: UUID,
+        start_date: datetime,
+        end_date: datetime,
+        raw_token: str
+) -> list[GraphItem]:
+
+    return await get_graph_from_stats(
+        client=http_client,
+        room_id=room_id,
+        start_date=start_date,
+        end_date=end_date,
+        raw_token=raw_token
+    )

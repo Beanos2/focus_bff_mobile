@@ -4,8 +4,9 @@ from litestar import Controller, get, Request
 from litestar.datastructures import State
 from typing import Optional, Annotated
 from litestar.params import QueryParameter
-from app.services.report_service import orchestrate_session_reports
-from app.domain.structs import SessionReportResponse, ReportFilters
+from app.services.report_service import orchestrate_session_reports, orchestrate_room_leaderboard, \
+    orchestrate_room_graph
+from app.domain.structs import SessionReportResponse, ReportFilters, LeaderboardItem, GraphItem
 from app.dependencies.auth import provide_raw_token
 from litestar.di import Provide
 
@@ -57,4 +58,38 @@ class SessionsReportsController(Controller):
             raw_token=raw_token,
             logged_user_id=logged_user_id,
             user_role=user_role
+        )
+
+    @get("/{room_id:uuid}/leaderboard")
+    async def get_room_leaderboard(
+            self,
+            request: Request,
+            state: State,
+            raw_token: str,
+            room_id: UUID,
+            limit: Annotated[int, QueryParameter()] = 10
+    ) -> list[LeaderboardItem]:
+        return await orchestrate_room_leaderboard(
+            http_client=state.http_client,
+            room_id=room_id,
+            limit=limit,
+            raw_token=raw_token
+        )
+
+    @get("/{room_id:uuid}/graph")
+    async def get_room_graph(
+            self,
+            request: Request,
+            state: State,
+            raw_token: str,
+            room_id: UUID,
+            start_date: Annotated[datetime, QueryParameter()],
+            end_date: Annotated[datetime, QueryParameter()]
+    ) -> list[GraphItem]:
+        return await orchestrate_room_graph(
+            http_client=state.http_client,
+            room_id=room_id,
+            start_date=start_date,
+            end_date=end_date,
+            raw_token=raw_token
         )
