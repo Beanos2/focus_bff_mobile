@@ -16,11 +16,26 @@ async def create_room(client: httpx.AsyncClient, data: RoomCreate, raw_token: st
     response.raise_for_status()
     return msgspec.json.decode(response.content, type=RoomResponse)
 
-async def get_all_rooms(client: httpx.AsyncClient, raw_token: str) -> List[RoomResponse]:
+async def get_all_rooms(
+        client: httpx.AsyncClient,
+        raw_token: str,
+        creator_id: UUID | None = None,
+        participant_id: UUID | None = None
+) -> List[RoomResponse]:
     url = f"{ROOMS_URL}/api/v1/rooms/"
     headers = {"Authorization": f"Bearer {raw_token}"}
-    
-    response = await client.get(url, headers=headers)
+
+    query_params = {}
+    if creator_id:
+        query_params["creator_id"] = creator_id
+    if participant_id:
+        query_params["participant_id"] = participant_id
+
+    response = await client.get(
+        url,
+        headers=headers,
+        params=query_params
+    )
     response.raise_for_status()
     return msgspec.json.decode(response.content, type=List[RoomResponse])
 

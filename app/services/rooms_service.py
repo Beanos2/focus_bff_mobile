@@ -12,9 +12,19 @@ async def proxy_create_room(http_client: httpx.AsyncClient, data: RoomCreate, ra
     except httpx.HTTPError as e:
         handle_httpx_error(e, "Error al intentar crear la sala.")
 
-async def proxy_get_all_rooms(http_client: httpx.AsyncClient, raw_token: str) -> List[RoomResponse]:
+async def proxy_get_all_rooms(
+        http_client: httpx.AsyncClient,
+        raw_token: str,
+        creator_id: UUID | None = None,
+        participant_id: UUID | None = None
+) -> List[RoomResponse]:
     try:
-        return await rooms_client.get_all_rooms(http_client, raw_token)
+        return await rooms_client.get_all_rooms(
+            http_client,
+            raw_token,
+            creator_id,
+            participant_id
+        )
     except httpx.HTTPError as e:
         handle_httpx_error(e, "Error al obtener la lista de salas activas.")
 
