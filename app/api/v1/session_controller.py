@@ -40,9 +40,16 @@ class SessionsReportsController(Controller):
             end_date=end_date
         )
 
-        user_data = request.user
-        logged_user_id = UUID(str(user_data.get("sub")))
-        user_role = user_data.get("role", "student")
+        if isinstance(request.user, dict):
+            logged_user_id = UUID(str(request.user.get("sub", request.user.get("id"))))
+            user_role = request.user.get("role", "student")
+        else:
+            logged_user_id = UUID(str(request.user))
+            user_role = "student"
+            if isinstance(request.auth, dict):
+                user_role = request.auth.get("role", "student")
+            elif hasattr(request.auth, "extras"):
+                user_role = request.auth.extras.get("role", "student")
 
         return await orchestrate_session_reports(
             http_client=state.http_client,
