@@ -3,8 +3,7 @@ from litestar.datastructures import State
 from litestar.di import Provide
 
 from app.domain.structs import UserStatsResponse
-# Asegúrate de importar tu función desde el archivo correcto
-from app.services.users_service import orchestrate_get_my_stats 
+from app.services.users_service import orchestrate_get_my_stats
 from app.dependencies.auth import provide_raw_token
 
 class UsersController(Controller):

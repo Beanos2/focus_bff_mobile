@@ -1,6 +1,6 @@
 from uuid import UUID
 from typing import Annotated, List
-from litestar import Controller, post, get, delete, params
+from litestar import Controller, post, get, delete, params, Request
 from litestar.datastructures import State
 from litestar.di import Provide
 
@@ -31,6 +31,36 @@ class RoomsController(Controller):
         raw_token: str
     ) -> List[RoomResponse]:
         return await rooms_service.proxy_get_all_rooms(state.http_client, raw_token)
+
+    @get("/me/created")
+    async def list_my_created_rooms(
+            self,
+            state: State,
+            request: Request,
+            raw_token: str
+    ) -> List[RoomResponse]:
+        user_data = request.user
+        user_id = str(user_data.get("sub")) if isinstance(user_data, dict) else str(user_data)
+        return await rooms_service.proxy_get_all_rooms(
+            state.http_client,
+            raw_token,
+            creator_id=UUID(user_id)
+        )
+
+    @get("/me/joined")
+    async def list_my_joined_rooms(
+            self,
+            state: State,
+            request: Request,
+            raw_token: str
+    ) -> List[RoomResponse]:
+        user_data = request.user
+        user_id = str(user_data.get("sub")) if isinstance(user_data, dict) else str(user_data)
+        return await rooms_service.proxy_get_all_rooms(
+            state.http_client,
+            raw_token,
+            participant_id=UUID(user_id)
+        )
 
     @get("/{room_id:uuid}")
     async def get_room(
