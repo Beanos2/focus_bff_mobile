@@ -1,8 +1,12 @@
 import os
+from datetime import datetime
+from uuid import UUID
+
 from app.clients.base import get_http_client
 import httpx
 import msgspec
-from app.domain.structs import SyncPayload, SyncSessionResponse, ReportFilters, SessionReportResponse
+from app.domain.structs import SyncPayload, SyncSessionResponse, ReportFilters, SessionReportResponse, LeaderboardItem, \
+    GraphItem
 
 STATS_URL = os.getenv("STATS_SERVICE_URL","http://127.0.0.1:8002")
 
@@ -41,3 +45,34 @@ async def fetch_session_reports(
     response.raise_for_status()
     
     return msgspec.json.decode(response.content, type=SessionReportResponse)
+
+async def get_leaderboard_from_stats(
+    client: httpx.AsyncClient,
+    room_id: UUID,
+    limit: int,
+    raw_token: str
+) -> list[LeaderboardItem]:
+    url = f"{STATS_URL}/api/v1/sessions/leaderboard"
+    headers = {"Authorization": f"Bearer {raw_token}"}
+    params = {"room_id": str(room_id), "limit": limit}
+    response = await client.get(url, headers=headers, params=params)
+    response.raise_for_status()
+    return msgspec.json.decode(response.content, type=list[LeaderboardItem])
+
+async def get_graph_from_stats(
+    client: httpx.AsyncClient, 
+    room_id: UUID,
+    start_date: datetime,
+    end_date: datetime,
+    raw_token: str
+) -> list[GraphItem]:
+    url = f"{STATS_URL}/api/v1/sessions/graph"
+    headers = {"Authorization": f"Bearer {raw_token}"}
+    params = {
+        "room_id": str(room_id),
+        "start_date": start_date.isoformat(),
+        "end_date": end_date.isoformat()
+    }
+    response = await client.get(url, headers=headers, params=params)
+    response.raise_for_status()
+    return msgspec.json.decode(response.content, type=list[GraphItem])

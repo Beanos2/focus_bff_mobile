@@ -140,3 +140,11 @@ class MemberResponse(BaseModel):
 class UserStatsResponse(BaseModel):
     total_exp: int
     current_level: int
+
+class LeaderboardItem(BaseModel):
+    user_id: UUID
+    total_xp: int
+
+class GraphItem(BaseModel):
+    date: str
+    xp: int
