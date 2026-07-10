@@ -67,7 +67,7 @@ class SessionsReportsController(Controller):
             state: State,
             raw_token: str,
             room_id: UUID,
-            limit: Annotated[int, QueryParameter()] = 10
+            limit: int= 10
     ) -> list[LeaderboardItem]:
         return await orchestrate_room_leaderboard(
             http_client=state.http_client,
@@ -83,8 +83,8 @@ class SessionsReportsController(Controller):
             state: State,
             raw_token: str,
             room_id: UUID,
-            start_date: Annotated[datetime, QueryParameter()],
-            end_date: Annotated[datetime, QueryParameter()]
+            start_date: datetime,
+            end_date: datetime
     ) -> list[GraphItem]:
         return await orchestrate_room_graph(
             http_client=state.http_client,
